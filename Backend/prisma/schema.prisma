@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  USER
+  HOTEL_ADMIN
+}
+
+enum RoomType {
+  SINGLE
+  DOUBLE
+  SUITE
+}
+
+enum TripType {
+  ONE_WAY
+  ROUND_TRIP
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  FAILED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  REQUIRES_PAYMENT
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id             String    @id @default(cuid())
+  username       String    @unique
+  email          String    @unique
+  phone          String
+  passwordHash   String
+  role           Role      @default(USER)
+  managedHotelId String?
+  managedHotel   Hotel?    @relation(fields: [managedHotelId], references: [id])
+  bookings       Booking[]
+  createdAt      DateTime  @default(now())
+}
+
+model Hotel {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  location    String
+  rooms       Room[]
+  staff       User[]
+  createdAt   DateTime @default(now())
+}
+
+model Room {
+  id            String             @id @default(cuid())
+  hotelId       String
+  roomNumber    String
+  type          RoomType
+  pricePerNight Int
+  capacity      Int                @default(2)
+  hotel         Hotel              @relation(fields: [hotelId], references: [id])
+  reservations  HotelReservation[]
+
+  @@unique([hotelId, roomNumber])
+}
+
+model Booking {
+  id          String             @id @default(cuid())
+  userId      String
+  status      BookingStatus      @default(PENDING)
+  totalAmount Int
+  currency    String             @default("usd")
+  user        User               @relation(fields: [userId], references: [id])
+  hotelStays  HotelReservation[]
+  flights     FlightBooking[]
+  payment     Payment?
+  createdAt   DateTime           @default(now())
+
+  @@index([userId])
+}
+
+model HotelReservation {
+  id            String        @id @default(cuid())
+  bookingId     String
+  roomId        String
+  checkIn       DateTime      @db.Date
+  checkOut      DateTime      @db.Date
+  status        BookingStatus @default(PENDING)
+  holdExpiresAt DateTime?
+  priceTotal    Int
+  booking       Booking       @relation(fields: [bookingId], references: [id])
+  room          Room          @relation(fields: [roomId], references: [id])
+
+  @@index([roomId, checkIn, checkOut])
+}
+
+model FlightBooking {
+  id            String        @id @default(cuid())
+  bookingId     String
+  tripType      TripType
+  origin        String
+  destination   String
+  departureDate DateTime      @db.Date
+  returnDate    DateTime?     @db.Date
+  duffelOfferId String
+  duffelOrderId String?
+  bookingRef    String?
+  passengers    Json
+  amount        Int
+  currency      String
+  status        BookingStatus @default(PENDING)
+  booking       Booking       @relation(fields: [bookingId], references: [id])
+}
+
+model Payment {
+  id                    String        @id @default(cuid())
+  bookingId             String        @unique
+  stripeSessionId       String        @unique
+  stripePaymentIntentId String?
+  amount                Int
+  currency              String
+  status                PaymentStatus @default(REQUIRES_PAYMENT)
+  booking               Booking       @relation(fields: [bookingId], references: [id])
+  createdAt             DateTime      @default(now())
+}

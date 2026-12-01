@@ -4,7 +4,16 @@ export function validate(schema, source = "body") {
     if (!result.success) {
       return next(result.error);
     }
-    req[source] = result.data;
+    if (source === "query") {
+      Object.defineProperty(req, "query", {
+        value: result.data,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
+    } else {
+      req[source] = result.data;
+    }
     return next();
   };
 }

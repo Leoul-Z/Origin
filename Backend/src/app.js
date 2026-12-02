@@ -6,6 +6,7 @@ import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { hotelsRouter } from "./modules/hotels/hotels.routes.js";
+import { flightsRouter } from "./modules/flights/flights.routes.js";
 
 export const app = express();
 
@@ -25,6 +26,7 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/hotels", hotelsRouter);
+app.use("/api/flights", flightsRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Not found" });

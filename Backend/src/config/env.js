@@ -8,6 +8,7 @@ const envSchema = z.object({
   DIRECT_URL: z.string().min(1).optional(),
   JWT_SECRET: z.string().min(16, "JWT_SECRET must be at least 16 characters"),
   REFRESH_SECRET: z.string().min(16, "REFRESH_SECRET must be at least 16 characters"),
+  DUFFEL_ACCESS_TOKEN: z.string().min(1).optional(),
   CLIENT_URL: z.string().url().default("http://localhost:5173"),
 });
 

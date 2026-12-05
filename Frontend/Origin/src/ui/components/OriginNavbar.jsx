@@ -86,14 +86,17 @@ export function OriginNavbar() {
               </>
             ) : (
               <>
-                <div className="flex items-center gap-2 rounded-full bg-[#175542] py-1 pl-1.5 pr-3">
+                <Link
+                  to="/profile"
+                  className="flex items-center gap-2 rounded-full bg-[#175542] py-1 pl-1.5 pr-3 transition-colors hover:bg-[#1f7a4d]"
+                >
                   <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#34c77b] font-['Manrope'] text-[12px] font-[800] text-[#0b3d2e]">
                     {getInitials(user.username)}
                   </div>
                   <span className="font-['Manrope'] text-[13px] font-[700] text-[#ffffff]">
                     {user.username}
                   </span>
-                </div>
+                </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -173,14 +176,18 @@ export function OriginNavbar() {
               </div>
             ) : (
               <>
-                <div className="flex items-center gap-2">
+                <Link
+                  to="/profile"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2"
+                >
                   <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#34c77b] font-['Manrope'] text-[12px] font-[800] text-[#0b3d2e]">
                     {getInitials(user.username)}
                   </div>
                   <span className="font-['Manrope'] text-[13px] font-[700] text-[#ffffff]">
                     {user.username}
                   </span>
-                </div>
+                </Link>
                 <button
                   type="button"
                   onClick={handleLogout}

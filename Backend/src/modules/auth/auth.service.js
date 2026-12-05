@@ -56,3 +56,55 @@ export async function loginUser({ email, password }) {
 
   return toPublicUser(user);
 }
+
+export async function updateProfile(userId, { username, email, phone }) {
+  if (username !== undefined || email !== undefined) {
+    const conflicts = [];
+    if (username !== undefined) conflicts.push({ username });
+    if (email !== undefined) conflicts.push({ email });
+
+    const existing = await prisma.user.findFirst({
+      where: {
+        id: { not: userId },
+        OR: conflicts,
+      },
+      select: { id: true },
+    });
+
+    if (existing) {
+      throw new AppError(409, "Email or username already in use");
+    }
+  }
+
+  const user = await prisma.user.update({
+    where: { id: userId },
+    data: {
+      ...(username !== undefined ? { username } : {}),
+      ...(email !== undefined ? { email } : {}),
+      ...(phone !== undefined ? { phone } : {}),
+    },
+  });
+
+  return toPublicUser(user);
+}
+
+export async function changePassword(userId, { currentPassword, newPassword }) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!user) {
+    throw new AppError(404, "User not found");
+  }
+
+  const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+  if (!valid) {
+    throw new AppError(401, "Current password is incorrect");
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+  await prisma.user.update({
+    where: { id: userId },
+    data: { passwordHash },
+  });
+}

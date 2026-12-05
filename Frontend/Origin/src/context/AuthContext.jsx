@@ -39,6 +39,19 @@ export function AuthProvider({ children }) {
     },
   });
 
+  const updateProfileMutation = useMutation({
+    mutationFn: (payload) =>
+      apiFetch("/auth/me", { method: "PATCH", body: payload }),
+    onSuccess: (res) => {
+      queryClient.setQueryData(["auth", "me"], { user: res.user });
+    },
+  });
+
+  const changePasswordMutation = useMutation({
+    mutationFn: (payload) =>
+      apiFetch("/auth/change-password", { method: "POST", body: payload }),
+  });
+
   return (
     <AuthContext.Provider
       value={{
@@ -47,6 +60,8 @@ export function AuthProvider({ children }) {
         login: loginMutation.mutateAsync,
         register: registerMutation.mutateAsync,
         logout: logoutMutation.mutateAsync,
+        updateProfile: updateProfileMutation.mutateAsync,
+        changePassword: changePasswordMutation.mutateAsync,
       }}
     >
       {children}

@@ -14,6 +14,7 @@ import OriginHotelDetail from "@/pages/OriginHotelDetail";
 import OriginHotels from "@/pages/OriginHotels";
 import OriginLogin from "@/pages/OriginLogin";
 import OriginMyTrips from "@/pages/OriginMyTrips";
+import OriginProfile from "@/pages/OriginProfile";
 import OriginRegister from "@/pages/OriginRegister";
 import OriginStaffPortal from "@/pages/OriginStaffPortal";
 
@@ -67,6 +68,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <OriginMyTrips />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute>
+                    <OriginProfile />
                   </ProtectedRoute>
                 }
               />
